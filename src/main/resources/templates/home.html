@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Dashboard</title>
+   
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        :root {
+            --ink: #0d0d0d;
+            --paper: #f5f0e8;
+            --accent: #e8390e;
+            --accent2: #1a56f0;
+            --muted: #7a7469;
+            --card-bg: #ffffff;
+            --border: #e0d9ce;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--paper);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(232,57,14,0.06) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(26,86,240,0.06) 0%, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23b5aca0' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            min-height: 100vh;
+            color: var(--ink);
+        }
+
+        /* ── NAVBAR ── */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2.5rem;
+            height: 64px;
+            background: var(--ink);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .nav-brand {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 0.05em;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-brand span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.4rem 0.85rem;
+            border-radius: 4px;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: white;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1.5px solid rgba(255,255,255,0.25);
+            color: rgba(255,255,255,0.7);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.4rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ── HERO WELCOME ── */
+        .welcome-strip {
+            background: var(--ink);
+            padding: 0.6rem 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .welcome-strip .label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .welcome-strip .name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+        }
+
+        .welcome-strip .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.7); }
+        }
+
+        /* ── MAIN LAYOUT ── */
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 480px 1fr;
+            min-height: calc(100vh - 94px);
+            align-items: start;
+            padding: 4rem 2rem;
+        }
+
+        /* ── DECORATIVE SIDE PANEL ── */
+        .side-decoration {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 1rem 2rem;
+        }
+
+        .stat-chip {
+            background: white;
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.25rem;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.06);
+            animation: slideIn 0.6s ease both;
+        }
+
+        .stat-chip:nth-child(2) { animation-delay: 0.1s; border-color: var(--accent2); }
+        .stat-chip:nth-child(3) { animation-delay: 0.2s; border-color: #0d0d0d; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .stat-chip .stat-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            line-height: 1;
+            color: var(--ink);
+        }
+
+        .stat-chip .stat-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: 0.15rem;
+        }
+
+        .side-right {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 1rem 2rem;
+            align-items: flex-end;
+        }
+
+        .sport-tag {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+            padding: 0.5rem 1.1rem;
+            border-radius: 100px;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .sport-tag:nth-child(1) { background: var(--ink); color: white; animation-delay: 0s; }
+        .sport-tag:nth-child(2) { background: var(--accent); color: white; animation-delay: 0.12s; }
+        .sport-tag:nth-child(3) { background: var(--accent2); color: white; animation-delay: 0.24s; }
+        .sport-tag:nth-child(4) { background: white; color: var(--ink); border: 2px solid var(--ink); animation-delay: 0.36s; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── FORM CARD ── */
+        .form-wrapper {
+            animation: cardReveal 0.7s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        @keyframes cardReveal {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header-strip {
+            background: var(--ink);
+            border-radius: 16px 16px 0 0;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header-strip h4 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            letter-spacing: 0.06em;
+            color: white;
+        }
+
+        .card-header-strip .record-badge {
+            background: var(--accent);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.75rem;
+            border-radius: 100px;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 0 0 16px 16px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        .field-group {
+            margin-bottom: 1.4rem;
+        }
+
+        .field-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .field-group label .field-icon {
+            width: 18px; height: 18px;
+            background: var(--paper);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+        }
+
+        .form-control {
+            width: 100%;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 0.7rem 1rem;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            color: var(--ink);
+            background: var(--paper);
+            outline: none;
+            transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(232,57,14,0.08);
+        }
+
+        .form-control:hover:not(:focus) {
+            border-color: #c5bdb2;
+        }
+
+        /* Two-column row */
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Submit */
+        .btn-submit {
+            width: 100%;
+            background: var(--ink);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.9rem;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.15s, box-shadow 0.15s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent);
+            transform: translateX(-100%);
+            transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+        }
+
+        .btn-submit:hover::before { transform: translateX(0); }
+        .btn-submit:hover { box-shadow: 0 8px 24px rgba(232,57,14,0.3); transform: translateY(-1px); }
+        .btn-submit:active { transform: translateY(0); }
+
+        .btn-submit span {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1.25rem 0 1.1rem;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .divider span {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 960px) {
+            .main { grid-template-columns: 1fr; padding: 2rem 1rem; }
+            .side-decoration, .side-right { display: none; }
+        }
+    </style>
+   
+</head>
+<body>
+    <div th:if="${result}">
+        <script>
+            alert("submit");
+        </script>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav>
+        <a class="nav-brand" th:href="@{/home}">Sports<span>.</span>DB</a>
+        <ul class="nav-links">
+            <li id="link"><a th:href="@{/report}" href="#">Report</a></li>
+            <li><a th:href="@{/scoreName}" href="#">ScoreName</a></li>
+            <li><a th:href="@{/globalLeaderBoard}" href="#">Global_Leaderboard</a></li>
+            <li>
+                <form th:action="@{/logout}" method="post" style="margin:0;">
+                    <button class="btn-logout">Logout</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- WELCOME STRIP -->
+    <div class="welcome-strip">
+        <div class="dot"></div>
+        <span class="label">Logged in as</span>
+        <span class="name" th:text="${userdetail?.fullname}">Alex Johnson</span>
+        <span class="label" style="margin-left:auto;">Session Active</span>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+        <!-- LEFT DECORATION -->
+        <div class="side-decoration">
+            <div class="stat-chip">
+                
+                <div class="stat-num" id="records"></div>
+            
+                <div class="stat-label">Records This Month</div>
+            </div>
+            <div class="stat-chip">
+                <div class="stat-num">14</div>
+                <div class="stat-label">Active Players</div>
+            </div>
+            <div class="stat-chip">
+                <div class="stat-num" id="sport"></div>
+                <div class="stat-label">Sports Tracked</div>
+            </div>
+        </div>
+
+        <!-- FORM -->
+        <div class="form-wrapper">
+            <div class="card-header-strip">
+                <h4>Add Game Record</h4>
+                <span class="record-badge">New Entry</span>
+            </div>
+            <div class="form-card">
+
+                <form th:action="@{/game}" th:object="${game}" method="post" autocomplete="off">
+
+                    <div class="field-group">
+                        <label>
+                            <span class="field-icon">👤</span>
+                            Player Name
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{name}"
+                               placeholder="e.g. Marcus Rashford"
+                               maxlength="50"
+                               pattern="[A-Za-z ]+"
+                               required>
+                    </div>
+
+                    <div class="field-group">
+                        <label>
+                            <span class="field-icon">🏆</span>
+                            Sport
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{sport}"
+                               placeholder="e.g. Football, Tennis…"
+                               maxlength="30"
+                               required>
+                    </div>
+
+                    <div class="divider"><span>Performance</span></div>
+
+                    <div class="field-row">
+                        <div class="field-group">
+                            <label>
+                                <span class="field-icon">📊</span>
+                                Score
+                            </label>
+                            <input type="number"
+                                   class="form-control"
+                                   th:field="*{score}"
+                                   placeholder="0"
+                                   min="0"
+                                   required>
+                        </div>
+
+                        <div class="field-group">
+                            <label>
+                                <span class="field-icon">📅</span>
+                                Date
+                            </label>
+                            <input type="date"
+                                   class="form-control"
+                                   th:field="*{date}"
+                                   required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        <span>Submit Record ↗</span>
+                    </button>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- RIGHT DECORATION -->
+        <div class="side-right">
+            <span class="sport-tag">Football</span>
+            <span class="sport-tag">Basketball</span>
+            <span class="sport-tag">Tennis</span>
+            <span class="sport-tag">Cricket</span>
+        </div>
+
+    </div>
+
+</body>
+<script>
+    /* $(document).ready(function(){
+     $("#link").click(function(event){
+         event.preventDefault();
+         $.ajax({
+             url:"/home_load",
+             type:'POST',
+             success:function(res)
+             {
+                 console.log("hello");
+             }
+            
+            
+         })
+     })
+     })*/
+     const param={
+         method:"POST"
+     }
+     
+    const res=fetch("/home_load",param)
+   
+    .then(res=>res.json())
+    .then((data)=>{
+        console.log(data);
+        document.getElementById("records").innerHTML=data[0];
+        document.getElementById("sport").innerHTML=data[1];
+    }
+   
+    )
+   // .then(data=>document.getElementById("sport").innerHTML=data[1])
+   
+
+ </script>
+</html>

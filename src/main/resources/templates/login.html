@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login – Sports.DB</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0d0d0d;
+            --paper: #f5f0e8;
+            --accent: #e8390e;
+            --accent2: #1a56f0;
+            --muted: #7a7469;
+            --border: #e0d9ce;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--paper);
+            background-image:
+                radial-gradient(circle at 15% 25%, rgba(232,57,14,0.07) 0%, transparent 50%),
+                radial-gradient(circle at 85% 75%, rgba(26,86,240,0.07) 0%, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23b5aca0' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 480px 1fr;
+            grid-template-rows: auto 1fr;
+            color: var(--ink);
+        }
+
+        /* ── NAVBAR ── */
+        nav {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            padding: 0 2.5rem;
+            height: 64px;
+            background: var(--ink);
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .nav-brand {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 0.05em;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-brand span { color: var(--accent); }
+
+        /* ── SIDE DECORATIONS ── */
+        .side-left, .side-right {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2rem;
+            gap: 1.2rem;
+        }
+
+        .side-right { align-items: flex-end; }
+
+        .sport-pill {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+            padding: 0.5rem 1.2rem;
+            border-radius: 100px;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .sport-pill:nth-child(1) { background: var(--ink); color: white; animation-delay: 0s; }
+        .sport-pill:nth-child(2) { background: var(--accent); color: white; animation-delay: 0.12s; }
+        .sport-pill:nth-child(3) { background: var(--accent2); color: white; animation-delay: 0.24s; }
+        .sport-pill:nth-child(4) { background: white; color: var(--ink); border: 2px solid var(--ink); animation-delay: 0.36s; }
+
+        .stat-chip {
+            background: white;
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.25rem;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.06);
+            animation: slideIn 0.6s ease both;
+        }
+
+        .stat-chip:nth-child(2) { border-color: var(--accent2); animation-delay: 0.1s; }
+        .stat-chip:nth-child(3) { border-color: var(--ink); animation-delay: 0.2s; }
+
+        .stat-chip .num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.2rem;
+            line-height: 1;
+            color: var(--ink);
+        }
+
+        .stat-chip .lbl {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: 0.15rem;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── FORM WRAPPER ── */
+        .form-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 0;
+            animation: cardReveal 0.7s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        @keyframes cardReveal {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        .card-header {
+            background: var(--ink);
+            padding: 1.6rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 0.06em;
+            color: white;
+        }
+
+        .card-header .badge {
+            background: var(--accent);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.75rem;
+            border-radius: 100px;
+        }
+
+        .card-body {
+            background: white;
+            padding: 2rem;
+        }
+
+        /* Alerts */
+        .alert {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 1.25rem;
+        }
+
+        .alert-error {
+            background: rgba(232,57,14,0.08);
+            border-left: 3px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .alert-success {
+            background: rgba(41,157,0,0.08);
+            border-left: 3px solid #299d00;
+            color: #1e7a00;
+        }
+
+        .alert-icon {
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        /* Fields */
+        .field-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .field-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .field-icon {
+            width: 18px; height: 18px;
+            background: var(--paper);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 0.7rem 1rem;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            color: var(--ink);
+            background: var(--paper);
+            outline: none;
+            transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(232,57,14,0.08);
+        }
+
+        input:hover:not(:focus) { border-color: #c5bdb2; }
+
+        /* Submit */
+        .btn-submit {
+            width: 100%;
+            background: var(--ink);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.9rem;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.15s, box-shadow 0.15s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent);
+            transform: translateX(-100%);
+            transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+        }
+
+        .btn-submit:hover::before { transform: translateX(0); }
+        .btn-submit:hover { box-shadow: 0 8px 24px rgba(232,57,14,0.3); transform: translateY(-1px); }
+        .btn-submit:active { transform: translateY(0); }
+
+        .btn-submit span {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Footer */
+        .card-footer {
+            text-align: center;
+            padding: 1.25rem 2rem 1.75rem;
+            background: white;
+            border-top: 1px solid var(--border);
+        }
+
+        .card-footer p {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .card-footer a {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+            margin-left: 0.25rem;
+        }
+
+        .card-footer a:hover { text-decoration: underline; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            body { grid-template-columns: 1fr; }
+            .side-left, .side-right { display: none; }
+            .form-wrapper { padding: 2rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <a class="nav-brand" href="#">Sports<span>.</span>DB</a>
+    </nav>
+
+    <!-- LEFT SIDE -->
+    <div class="side-left">
+        <div class="stat-chip">
+            <div class="num" id="record">128</div>
+            <div class="lbl">Records This Month</div>
+        </div>
+        <div class="stat-chip">
+            <div class="num" id="player">14</div>
+            <div class="lbl">Active Players</div>
+        </div>
+        <div class="stat-chip">
+            <div class="num" id="sport">6</div>
+            <div class="lbl">Sports Tracked</div>
+        </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-wrapper">
+        <div class="card">
+
+            <div class="card-header">
+                <h2>Welcome Back</h2>
+                <span class="badge">Secure Login</span>
+            </div>
+
+            <div class="card-body">
+
+                <!-- Error Message -->
+                <div th:if="${param.error}" class="alert alert-error">
+                    <span class="alert-icon">✕</span>
+                    Invalid username or password. Please try again.
+                </div>
+
+                <!-- Logout Message -->
+                <div th:if="${param.logout}" class="alert alert-success">
+                    <span class="alert-icon">✓</span>
+                    You've been logged out successfully.
+                </div>
+
+                <form th:action="@{/login}" method="post" role="form" th:object="${user}" autocomplete="off">
+
+                    <div class="field-group">
+                        <label>
+                            <span class="field-icon">👤</span>
+                            Username
+                        </label>
+                        <input th:field="*{username}" type="text" id="username" name="username"
+                               placeholder="Enter your username" required>
+                    </div>
+
+                    <div class="field-group">
+                        <label>
+                            <span class="field-icon">🔒</span>
+                            Password
+                        </label>
+                        <input th:field="*{password}" type="password" id="password" name="password"
+                               placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        <span>Login ↗</span>
+                    </button>
+
+                </form>
+            </div>
+
+            <div class="card-footer">
+                <p>Don't have an account? <a th:href="@{/register}" href="#">Register here</a></p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="side-right">
+        <span class="sport-pill">Football</span>
+        <span class="sport-pill">Basketball</span>
+        <span class="sport-pill">Tennis</span>
+        <span class="sport-pill">Cricket</span>
+    </div>
+
+</body>
+<script>
+    const param={
+        method:"POST"
+    }
+    const res=fetch("/home_load",param)
+    .then(res=>res.json())
+    .then((data)=>{
+        console.log(data)
+        document.getElementById("record").innerHTML=data[0],
+        document.getElementById("sport").innerHTML=data[1],
+        document.getElementById("player").innerHTML=data[2]
+
+    })
+
+</script>
+</html>
